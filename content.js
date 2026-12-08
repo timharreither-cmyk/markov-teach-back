@@ -51,6 +51,8 @@ T² = T·T = [[0.51 0.20 0.29],[0.42 0.24 0.34],[0.41 0.19 0.40]].`
   // Steps 1-3 (both groups).
   // rubric = hidden checklist Sam uses to judge the explanation (AI group).
   // reference = correct method; Sam gives it at the end of each step.
+  // solution  = the same method in neutral wording, shown to the control
+  //             group after they submit each step (matches Sam's recap).
   // textbookHints = fixed hints for the control group (Hint button),
   //                 so both groups can get up to 3 hints per step.
   // ---------------------------------------------------------------
@@ -69,6 +71,8 @@ T² = T·T = [[0.51 0.20 0.29],[0.42 0.24 0.34],[0.41 0.19 0.40]].`
       ],
       reference:
 `Here is how I understand it now: the nodes are the states (S, E, P). An arrow from i to j means "if Miso is in i now, Miso is in j one hour later with this probability". It only depends on the current state. Staying put is also a step, so it gets a loop (S→S 0.6). Impossible transitions (probability 0, like eating twice in a row) get no arrow. The arrows leaving each state add up to 1, because Miso has to be somewhere next hour. That also fills in "otherwise": S→P = 1 − 0.6 − 0.3 = 0.1. For Miso that gives 8 arrows.`,
+      // Shown to the control group after "Answers done": same content as Sam's recap (reference), neutral voice.
+      solution: "The nodes are the states (S, E, P). An arrow from i to j means: if Miso is in i now, Miso is in j one hour later with the probability written on the arrow. It depends only on the current state. Staying in the same state is also a step, so it gets a self-loop (S→S 0.6). Impossible transitions (probability 0, like eating twice in a row) get no arrow. The arrows leaving each state add up to 1, because Miso has to be somewhere in the next hour. That also gives the \"otherwise\" values: S→P = 1 − 0.6 − 0.3 = 0.1. For Miso this gives 8 arrows.",
       textbookHints: [
         "Start with the states: every possible situation of the system becomes one node of the graph.",
         "An arrow from state i to state j means: if the chain is in i now, it is in j at the next step with the probability written on the arrow. Staying in the same state is also a step.",
@@ -88,6 +92,8 @@ T² = T·T = [[0.51 0.20 0.29],[0.42 0.24 0.34],[0.41 0.19 0.40]].`
       ],
       reference:
 `So: pick an order for the states, say S, E, P, and use it for both rows and columns. Row = where Miso is now, column = where Miso goes next. The entry in row i, column j is the one-step probability from i to j, which is the label of the arrow i→j, or 0 if there is no arrow. For Miso: row S = [0.6 0.3 0.1], row E = [0.4 0 0.6], row P = [0.3 0.2 0.5]. Each row is a complete "where can Miso go from here" list, so each row sums to 1; the columns don't have to.`,
+      // Shown to the control group after "Answers done": same content as Sam's recap (reference), neutral voice.
+      solution: "Pick an order for the states, e.g. S, E, P, and use it for both rows and columns. Row = where Miso is now, column = where Miso goes next. The entry in row i, column j is the one-step probability from i to j, i.e. the label of the arrow i→j, or 0 if there is no arrow. For Miso: row S = [0.6 0.3 0.1], row E = [0.4 0 0.6], row P = [0.3 0.2 0.5]. Each row lists everything that can happen from one current state, so each row sums to 1; the columns don't have to.",
       textbookHints: [
         "Fix one order of the states and use it for both the rows and the columns.",
         "Row = current state, column = next state. The entry in row i, column j is the probability of going from i to j in one step, which is the label of the arrow i→j (0 if there is no arrow).",
@@ -107,6 +113,8 @@ T² = T·T = [[0.51 0.20 0.29],[0.42 0.24 0.34],[0.41 0.19 0.40]].`
       ],
       reference:
 `Got it, I think: write the start as a row vector in the same state order as T, V0 = [0.5 0 0.5]. One hour later is V1 = V0·T. For each next state j you add up "probability of being in i" times "probability of going i→j" over all i (law of total probability), which gives V1 = [0.45 0.25 0.30]. For two hours, do it again: V2 = V1·T = [0.46 0.195 0.345]. In general Vn = V0·T^n, where T^n means multiplying the matrix by itself n times; squaring each entry is NOT the same. Each vector must still sum to 1.`,
+      // Shown to the control group after "Answers done": same content as Sam's recap (reference), neutral voice.
+      solution: "Write the start as a row vector in the same state order as T: V0 = [0.5 0 0.5]. One hour later: V1 = V0·T. For each next state j, add up \"probability of being in i\" × \"probability of going from i to j\" over all i (law of total probability), which gives V1 = [0.45 0.25 0.30]. For two hours, multiply again: V2 = V1·T = [0.46 0.195 0.345]. In general Vn = V0·T^n, where T^n means multiplying the matrix by itself n times; raising each entry to the power n is not the same. Each state vector must still sum to 1.",
       textbookHints: [
         "Write the starting situation as a row vector V0 with one probability per state, in the same order as the matrix.",
         "One step: V1 = V0·T. Each entry of V1 adds up \"probability of being in state i\" × \"probability of going from i to j\" over all states i (law of total probability).",
@@ -184,7 +192,7 @@ T² = T·T = [[0.51 0.20 0.29],[0.42 0.24 0.34],[0.41 0.19 0.40]].`
   // ---------------------------------------------------------------
   control: {
     minChars: 40,
-    intro: "Explain each step in writing, in your own words, as if you were teaching a fellow student who missed the lecture. Nobody will answer you. If you get stuck, you can open up to three hints per step.",
+    intro: "Explain each step in writing, in your own words, as if you were teaching a fellow student who missed the lecture. Nobody will answer you. If you get stuck, you can open up to three hints per step. After you submit a step, you will see the solution.",
     errorIntro: "Each of the following statements was made by a student who just learned about Markov chains. Decide whether it is correct. If it is wrong, explain what is wrong and correct it. After you submit, you will see the solution."
   },
 

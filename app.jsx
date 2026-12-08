@@ -66,7 +66,7 @@ function freshState(pid, group, code) {
     },
     ctl: {
       idx: 0,
-      items: C.topics.map((t) => ({ id: t.id, text: "", hints: 0, start: null, end: null, outcome: null })),
+      items: C.topics.map((t) => ({ id: t.id, text: "", hints: 0, submitted: false, start: null, end: null, outcome: null })),
       eidx: 0,
       eitems: C.statements.map((st) => ({ id: st.id, text: "", hints: 0, submitted: false, start: null, end: null, outcome: null }))
     },
@@ -768,12 +768,17 @@ function ControlTeachScreen({ s, update, log, go }) {
     update((d) => { d.ctl.items[i].hints += 1; });
     log("hint_shown", { part: topic.id, hint_count: item.hints + 1 });
   }
+  // Submit: the answer is locked and logged, then the solution is shown
+  // (the control-group counterpart of Sam's recap). Writing time ends here.
   function done() {
     update((d) => {
-      const p = d.ctl.items[i]; p.end = now(); p.outcome = "done";
-      if (!last) d.ctl.idx += 1;
+      const p = d.ctl.items[i]; p.end = now(); p.outcome = "done"; p.submitted = true;
     });
     log("control_answer", { part: topic.id, text: item.text, hint_count: item.hints, extra: JSON.stringify({ chars: item.text.trim().length }) });
+    log("solution_shown", { part: topic.id });
+  }
+  function next() {
+    update((d) => { if (!last) d.ctl.idx += 1; });
     if (last) go("c_error");
     window.scrollTo(0, 0);
   }
@@ -796,14 +801,27 @@ function ControlTeachScreen({ s, update, log, go }) {
         <Card className="mb-4 overflow-hidden"><ProblemCard title={C.catProblem.title} text={C.catProblem.text} /></Card>
         <Card className="p-6">
           <h1 className="text-lg sm:text-xl font-bold text-slate-800 leading-snug mb-4">{topic.task}</h1>
-          <NoPasteArea value={item.text} rows={8} onPasteBlocked={pasteBlocked}
+          <NoPasteArea value={item.text} rows={8} disabled={item.submitted} onPasteBlocked={pasteBlocked}
             onChange={(v) => update((d) => { d.ctl.items[i].text = v; })}
             placeholder="Write your explanation here, in your own words…" />
           {toast && <p className="text-sm text-amber-700 mt-2">{toast}</p>}
-          <HintBox hints={topic.textbookHints} used={item.hints} onMore={hint} />
+          {!item.submitted && <HintBox hints={topic.textbookHints} used={item.hints} onMore={hint} />}
+          {item.submitted && (
+            <div className="mt-4 p-4 bg-emerald-50 border border-emerald-200 rounded-xl">
+              <p className="font-bold text-emerald-800 mb-1">Solution</p>
+              <p className="text-slate-700 leading-relaxed">{topic.solution}</p>
+            </div>
+          )}
           <div className="flex flex-wrap items-center justify-between gap-3 mt-6 pt-4 border-t">
-            <p className="text-xs text-slate-500">{enough ? "" : `Please write at least ${C.control.minChars} characters.`}</p>
-            <Btn kind="green" disabled={!enough} onClick={done}>{last ? "Answers done: example done" : "Answers done: next step"}</Btn>
+            {!item.submitted
+              ? <>
+                  <p className="text-xs text-slate-500">{enough ? "" : `Please write at least ${C.control.minChars} characters.`}</p>
+                  <Btn disabled={!enough} onClick={done}>Submit answer</Btn>
+                </>
+              : <>
+                  <span />
+                  <Btn kind="green" onClick={next}>{last ? "Continue to the statements" : "Next step"}</Btn>
+                </>}
           </div>
         </Card>
       </Page>

@@ -88,7 +88,7 @@ with sync_playwright() as p:
     c.clock.fast_forward("11:00")                  # material time runs out → step 1
     expect(c.get_by_text("time for the material is up")).to_be_visible()
     expect(c.get_by_text("Step 1 of 3")).to_be_visible()
-    done1 = c.get_by_role("button", name="Answers done: next step")
+    done1 = c.get_by_role("button", name="Submit answer")
     expect(done1).to_be_disabled()
     c.get_by_role("button", name="Show a hint (0/3 used)").click()
     c.get_by_role("button", name="Show a hint (1/3 used)").click()
@@ -96,6 +96,11 @@ with sync_playwright() as p:
     c.get_by_placeholder("Write your explanation here").fill("Each state is a node; arrows are one-step probabilities and leaving arrows sum to one.")
     c.screenshot(path=f"{SHOTS}/3_control_step1.png", full_page=True)
     done1.click()
+    expect(c.get_by_text("Solution")).to_be_visible()          # same content as Sam's recap
+    expect(c.get_by_text("For Miso this gives 8 arrows")).to_be_visible()
+    expect(c.get_by_placeholder("Write your explanation here")).to_be_disabled()
+    c.screenshot(path=f"{SHOTS}/3b_control_step1_solution.png", full_page=True)
+    c.get_by_role("button", name="Next step").click()
     expect(c.get_by_text("Step 2 of 3")).to_be_visible()
     c.clock.fast_forward("16:00")                  # example time runs out → statements
     expect(c.get_by_text("time for the example is up")).to_be_visible()
